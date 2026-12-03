@@ -8,3 +8,6 @@ output/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Word 临时锁文件
+~$*
