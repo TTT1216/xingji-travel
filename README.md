@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | 在线访问 | `https://__________.github.io/xingji-travel/`（开启 Pages 后填写） |
-| 实验报告 | `提交材料/《人工智能基础与应用》实验报告.pdf` |
+| 实验报告 | `提交材料/《人工智能基础与应用》实验报告.pdf`（按课程样例的五章结构 + 补充材料 + 作业提交方式） |
 | AI 交互记录 | `提交材料/AI交互记录.pdf` |
 | 部署指南 | [`docs/部署指南.md`](docs/部署指南.md)（零基础，5 分钟上线） |
 
@@ -109,7 +109,8 @@ js/store.js         本地存储封装（IndexedDB → localStorage → 内存 �
 js/app.js           状态管理与交互
 docs/部署指南.md     GitHub Pages 部署步骤（零基础）
 docs/演示脚本.md     演示视频分镜与口播稿
-docs/测量与排版脚本  measure.mjs（复现报告数据）、md2docx.py（报告排版）
+docs/测量与排版脚本  measure.mjs（复现报告数据）、build_report.py（按课程样例排版报告）
+docs/template/       课程《实验报告样例》（报告模板，含校名/校徽封面与正文样式）
 docs/figures/        报告与演示用界面截图
 提交材料/            实验报告与 AI 交互记录的 docx / pdf
 ```
