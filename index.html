@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行迹 · 旅行全流程个人平台</title>
+<!-- 构建时间：build.mjs 每次打包都会刷新，用来判断浏览器里跑的是不是最新版 -->
+<meta name="build-tag" content="2026/12/2 21:25:40">
+<meta http-equiv="Cache-Control" content="no-store, must-revalidate">
+<link rel="stylesheet" href="styles.css?v=mx65s92w">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark">行</div>
+      <div>
+        <h1>行迹</h1>
+        <p>从一次计划，到一段回忆</p>
+      </div>
+    </div>
+    <div class="trip-selector">
+      <label for="tripSelect">当前旅程</label>
+      <select id="tripSelect"></select>
+      <button id="newTripBtn" class="btn btn-outline" type="button">+ 新建旅程</button>
+    </div>
+  </div>
+</header>
+
+<nav class="stage-nav">
+  <div class="wrap stage-nav-inner">
+    <button class="stage-tab is-active" data-stage="plan" type="button"><span class="stage-num">01</span>出行前 · 协商规划</button>
+    <button class="stage-tab" data-stage="prep" type="button"><span class="stage-num">02</span>智能准备 · 穿搭美食</button>
+    <button class="stage-tab" data-stage="ontrip" type="button"><span class="stage-num">03</span>旅途中 · 路线打卡</button>
+    <button class="stage-tab" data-stage="memory" type="button"><span class="stage-num">04</span>旅行后 · 记忆胶囊</button>
+  </div>
+</nav>
+
+<main class="wrap main">
+
+  <!-- 阶段一：出行前 -->
+  <section class="stage is-active" id="stage-plan">
+    <div class="section-head">
+      <div>
+        <h2>一同出行的人，怎么都满意</h2>
+        <p>填写每位同行者的偏好，算法以"让最不满意的人也过得去"为目标规划行程。</p>
+      </div>
+    </div>
+
+    <div class="plan-layout">
+      <aside class="panel">
+        <h3 class="panel-title">旅程设置</h3>
+        <div class="field">
+          <div class="field-label-row">
+            <label class="field-label" for="citySearch">目的地</label>
+            <span class="label-note">可加多座城，按顺序连着走</span>
+          </div>
+          <div class="city-picker">
+            <div class="city-combo" id="cityCombo">
+              <input id="citySearch" type="text" autocomplete="off" spellcheck="false"
+                     placeholder="输入任何城市名，比如 泉州 / 巴黎 / 顺德"
+                     role="combobox" aria-expanded="false" aria-controls="cityOptions" aria-autocomplete="list">
+              <button id="citySearchToggle" class="combo-caret" type="button" aria-label="展开目的地列表" tabindex="-1">▾</button>
+              <div id="cityOptions" class="combo-list" role="listbox" hidden></div>
+            </div>
+          </div>
+          <div id="cityChain" class="city-chain"></div>
+          <button id="addStopBtn" class="btn btn-outline btn-full btn-sm add-stop-btn" type="button">＋ 添加城市（任何地方都行）</button>
+          <div id="chainSummary" class="chain-summary"></div>
+          <div class="range-hint" id="cityHint">18 个目的地 · 最多连走 8 城</div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="daysInput">总天数</label>
+            <input id="daysInput" type="number" min="1" max="14" value="2">
+          </div>
+          <div class="field">
+            <label class="field-label" for="hoursInput">每日可用时长</label>
+            <input id="hoursInput" type="number" min="4" max="12" value="8">
+          </div>
+        </div>
+
+        <h3 class="panel-title sub-section">同行者 <span id="peopleCount" class="count-badge">3</span></h3>
+        <div id="peopleList" class="people-list"></div>
+        <button id="addPersonBtn" class="btn btn-outline btn-full" type="button">+ 添加同行者</button>
+
+        <div class="climate-box" id="climateBox"></div>
+
+        <button id="planBtn" class="btn btn-primary btn-full" type="button">生成公平行程</button>
+      </aside>
+
+      <section class="plan-result">
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">公平方案 vs 多数决</h3>
+            <span id="fairSummary" class="tag tag-green">等待生成</span>
+          </div>
+          <div id="fairCompare" class="fair-compare">
+            <div class="empty-state">设置同行者偏好后点击「生成公平行程」，查看两种方案的公平性对比。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">手账风路线图</h3>
+            <span class="tag">示意图 · 非真实地图</span>
+          </div>
+          <div id="routeMap" class="route-map">
+            <div class="empty-state">路线图将在生成行程后显示。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">按天行程</h3>
+          <div id="dayPlan" class="day-plan"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 阶段二：智能准备 -->
+  <section class="stage" id="stage-prep">
+    <div class="section-head">
+      <div>
+        <h2>穿戴与吃食，也替你想好了</h2>
+        <p>根据目的地气候、行程场景与你的偏好推荐；上传自己的衣服后，推荐会从"建议添置"变成"我的衣橱"。</p>
+      </div>
+    </div>
+
+    <div class="prep-layout">
+      <div class="panel">
+        <h3 class="panel-title">偏好设置</h3>
+        <div class="field">
+          <label class="field-label" for="seasonSelect">出行季节</label>
+          <select id="seasonSelect">
+            <option value="spring">春季</option>
+            <option value="summer">夏季</option>
+            <option value="autumn" selected>秋季</option>
+            <option value="winter">冬季</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="prepCitySelect">查看哪个目的地 <span class="label-note">多城分开推荐</span></label>
+          <select id="prepCitySelect"></select>
+        </div>
+        <div class="field">
+          <label class="field-label">穿搭风格 <span class="label-note">可多选，先点的为主风格</span></label>
+          <div id="styleChips" class="chips-group"></div>
+        </div>
+        <div class="field">
+          <label class="field-label">口味偏好 <span class="label-note">可多选</span></label>
+          <div id="tasteChips" class="chips-group"></div>
+          <label class="field-label sub-label">忌口 <span class="label-note">命中即排除</span></label>
+          <div id="avoidChips" class="chips"></div>
+        </div>
+
+        <h3 class="panel-title sub-section">我的衣橱</h3>
+        <p class="hint-text">上传衣物后，推荐会优先使用你自己的衣服；补上厚度和适用场景，匹配会更准。</p>
+        <div class="wardrobe-upload">
+          <select id="wardrobeSlot">
+            <option value="top">上装</option>
+            <option value="bottom">下装</option>
+            <option value="outer">外套</option>
+            <option value="shoes">鞋履</option>
+            <option value="accessory">配饰</option>
+          </select>
+          <input id="wardrobeName" type="text" placeholder="单品名称，如：米色风衣">
+          <select id="wardrobeWarmth" title="适合的最低温度">
+            <option value="1">很薄（22℃ 以上）</option>
+            <option value="2" selected>适中（18-22℃）</option>
+            <option value="3">偏厚（10-18℃）</option>
+            <option value="4">厚（5-10℃）</option>
+            <option value="5">很厚（5℃ 以下）</option>
+          </select>
+          <select id="wardrobeScene" title="适用的行程场景">
+            <option value="city">城市漫步</option>
+            <option value="hike">徒步爬山</option>
+            <option value="photo">拍照打卡</option>
+            <option value="beach">海边度假</option>
+            <option value="night">夜间活动</option>
+            <option value="indoor">室内场馆</option>
+          </select>
+          <input id="wardrobeImage" type="file" accept="image/*">
+          <button id="addWardrobeBtn" class="btn btn-outline" type="button">加入衣橱</button>
+        </div>
+        <div id="wardrobeGrid" class="wardrobe-grid"></div>
+
+        <button id="recommendBtn" class="btn btn-primary btn-full" type="button">生成穿搭与美食推荐</button>
+      </div>
+
+      <div class="prep-result">
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">智能穿搭方案</h3>
+            <span id="outfitSceneTag" class="tag">等待生成</span>
+          </div>
+          <div id="outfitClimate" class="hint-text"></div>
+          <div id="outfitResult" class="outfit-grid"></div>
+          <div id="outfitNotes" class="outfit-notes"></div>
+        </div>
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">跨城打包清单</h3>
+            <span id="packingTag" class="tag">生成后显示</span>
+          </div>
+          <p class="hint-text">把几座城的穿搭合并去重，标注"哪座城需要它"，避免行李带一半用不上。</p>
+          <div id="packingList" class="packing-list">
+            <div class="empty-state">生成推荐后，这里会给出跨城合并的打包单。</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">当地美食推荐</h3>
+            <span id="foodHint" class="tag">按口味倾向排序</span>
+          </div>
+          <div id="foodResult" class="food-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 阶段三：旅途中 -->
+  <section class="stage" id="stage-ontrip">
+    <div class="section-head">
+      <div>
+        <h2>走到哪儿，就打卡到哪儿</h2>
+        <p>按天看路线与预计时间，打卡时顺手记下花费和心情；行程有变，可以让算法重排剩下的安排。</p>
+      </div>
+    </div>
+
+    <div class="guide-strip" id="guideStrip">
+      <div class="guide-step"><b>1</b><span>先在「出行前」生成行程</span></div>
+      <div class="guide-step"><b>2</b><span>到景点点左侧圆圈打卡</span></div>
+      <div class="guide-step"><b>3</b><span>展开卡片填花费与心情</span></div>
+      <div class="guide-step"><b>4</b><span>去「旅行后」看时间线手账</span></div>
+      <button id="closeGuideBtn" class="guide-close" type="button" title="收起引导">×</button>
+    </div>
+
+    <div class="stat-row" id="ontripStats"></div>
+
+    <div class="ontrip-layout">
+      <div class="panel ontrip-main">
+        <div class="result-head">
+          <h3 class="panel-title">行程打卡</h3>
+          <span id="dayTag" class="tag">第 1 天</span>
+        </div>
+        <div class="day-tabs" id="dayTabs"></div>
+        <div id="nextStop"></div>
+        <div id="checkinList" class="checkin-list"></div>
+        <div id="ontripEmpty" class="empty-state" hidden>还没有行程。先到「出行前」填好同行者偏好，点「生成公平行程」。</div>
+      </div>
+
+      <div class="ontrip-side">
+        <div class="panel">
+          <h3 class="panel-title">时间轴</h3>
+          <p class="hint-text">按 09:00 出发、每站之间留 30 分钟路程推算。</p>
+          <div id="ontripTimeline" class="timeline"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">主要路线</h3>
+          <div id="ontripRoute" class="route-map compact"></div>
+        </div>
+
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">旅途随记</h3>
+            <span id="noteCount" class="count-badge">0</span>
+          </div>
+          <textarea id="noteInput" rows="2" placeholder="随手记一句：路口那家的糖水特别好喝…"></textarea>
+          <button id="addNoteBtn" class="btn btn-outline btn-full btn-sm" type="button">记下来</button>
+          <div id="noteList" class="note-list"></div>
+        </div>
+
+        <div class="panel replan-panel">
+          <h3 class="panel-title">计划有变？重排剩余行程</h3>
+          <p class="hint-text">去掉已打卡的地点，在剩余时间里重新挑一遍最值得去的组合，仍然按"没人被牺牲"的目标来选。</p>
+          <div class="field">
+            <label class="field-label" for="remainHours">剩余可用时长 <strong id="remainHoursValue">4 小时</strong></label>
+            <input id="remainHours" type="range" min="1" max="12" step="0.5" value="4">
+          </div>
+          <button id="replanBtn" class="btn btn-primary btn-full" type="button">重新规划剩余行程</button>
+          <div id="replanResult" class="replan-result"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 阶段四：旅行后 -->
+  <section class="stage" id="stage-memory">
+    <div class="section-head">
+      <div>
+        <h2>把这一趟，装进胶囊里</h2>
+        <p>照片只存在你自己的浏览器里，不上传、不公开。多年后打开，仍是你的专属回忆。</p>
+      </div>
+    </div>
+
+    <div class="memory-layout">
+      <aside class="panel">
+        <h3 class="panel-title">投放记忆</h3>
+        <div class="field">
+          <label class="field-label" for="memoryImage">选择照片</label>
+          <input id="memoryImage" type="file" accept="image/*" multiple>
+        </div>
+        <div class="field">
+          <label class="field-label" for="memoryCaption">写下此刻</label>
+          <input id="memoryCaption" type="text" placeholder="例如：那天的落日特别好看">
+        </div>
+        <div class="field">
+          <label class="field-label" for="memorySpot">关联地点</label>
+          <select id="memorySpot"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="memoryDate">日期</label>
+          <input id="memoryDate" type="date">
+        </div>
+        <button id="addMemoryBtn" class="btn btn-primary btn-full" type="button">封存进胶囊</button>
+        <div class="capsule-note">
+          <div class="capsule-icon">◈</div>
+          <p><strong>本地私密存储</strong></p>
+          <p class="hint-text">所有照片与文字保存在当前浏览器的 IndexedDB 中，不会上传到任何服务器。</p>
+        </div>
+      </aside>
+
+      <section class="memory-result">
+        <div class="panel">
+          <div class="result-head">
+            <h3 class="panel-title">记忆时间线</h3>
+            <button id="exportJournalBtn" class="btn btn-outline" type="button">导出旅行手账</button>
+          </div>
+          <div id="memoryTimeline" class="memory-timeline"></div>
+        </div>
+        <div class="panel" id="journalPanel" style="display:none">
+          <div class="result-head">
+            <h3 class="panel-title">旅行手账</h3>
+            <button id="closeJournalBtn" class="btn btn-outline" type="button">收起</button>
+          </div>
+          <div id="journalContent" class="journal-content"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+</main>
+
+<!-- 自定义目的地编辑器 -->
+<div id="cityEditor" class="modal-overlay" hidden>
+  <div class="modal-shell">
+    <div class="modal-head">
+      <div>
+        <h3>自定义目的地</h3>
+        <p>创建自己的城市，或从攻略文本中智能提取景点与美食</p>
+      </div>
+      <button id="closeCityEditor" class="modal-close" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <!-- 保存结果的显眼提示：成功/失败都在这里说清楚，不再只写页脚的一行小字 -->
+    <div id="editorAlert" class="editor-alert" hidden></div>
+
+    <div class="modal-main">
+      <aside class="editor-side">
+        <div class="side-title">目的地库</div>
+        <div id="customCityList" class="custom-city-list"></div>
+        <button id="newCityBtn" class="btn btn-outline btn-full btn-sm" type="button">＋ 新建目的地</button>
+        <div class="template-row">
+          <select id="templateCitySelect" title="选择一个内置城市"></select>
+          <button id="copyTemplateBtn" class="btn btn-outline btn-full btn-sm" type="button">复制为模板</button>
+        </div>
+        <div class="side-divider"></div>
+        <div class="side-title">数据交换</div>
+        <button id="importCityBtn" class="btn btn-outline btn-full btn-sm" type="button">导入 JSON</button>
+        <input id="importCityFile" type="file" accept=".json,application/json" hidden>
+        <button id="exportCityBtn" class="btn btn-outline btn-full btn-sm" type="button">导出当前目的地</button>
+        <div class="side-note">内置城市里没有的地方照样能建：填个名字、粘一行景点名就能用。数据只存在本机浏览器。</div>
+      </aside>
+
+      <div class="editor-body">
+        <p class="editor-lead">只有<b>城市名</b>是必填的：写个名字就能保存并加入行程。<b>景点可以空着</b>，行程会按"自由活动"排，之后随时回来补；气候、美食、简介同理。</p>
+
+        <div class="form-grid">
+          <label class="editor-field">城市名称（内置里没有的也行）<input id="ceName" type="text" placeholder="例如：泉州、顺德、任何一个城市"></label>
+          <label class="editor-field">所属区域<select id="ceRegion" title="会按城市名自动猜，猜错可以手动改"></select></label>
+        </div>
+
+        <div class="editor-section">
+          <div class="section-row">
+            <h4>景点 <span id="spotCount" class="count-badge">0</span></h4>
+            <button id="addSpotBtn" class="btn btn-outline btn-sm" type="button">＋ 单独加一个</button>
+          </div>
+          <div class="batch-row">
+            <textarea id="spotBatch" rows="3" placeholder="一行一个，或用逗号隔开。例如：&#10;开元寺、西街、洛阳桥、清净寺"></textarea>
+            <button id="spotBatchBtn" class="btn btn-outline btn-sm" type="button">生成景点</button>
+          </div>
+          <p class="batch-tip">粘完不用点按钮，直接保存也会自动认出来。类别和游玩时长按名字自动猜。</p>
+          <div id="spotEditorList" class="editor-list"></div>
+        </div>
+
+        <div class="editor-section">
+          <div class="section-row">
+            <h4>美食 <span id="foodCount" class="count-badge">0</span></h4>
+            <button id="addFoodBtn" class="btn btn-outline btn-sm" type="button">＋ 添加美食</button>
+          </div>
+          <div id="foodEditorList" class="editor-list"></div>
+        </div>
+
+        <details class="editor-more">
+          <summary>更多设置（可跳过）</summary>
+          <div class="form-grid">
+            <label class="editor-field">一句话介绍<input id="ceSlogan" type="text" placeholder="例如：半城烟火半城仙"></label>
+            <label class="editor-field">行程场景（逗号分隔）<input id="ceScenes" type="text" placeholder="古城闲逛,寻味当地"></label>
+          </div>
+          <div class="form-grid four">
+            <label class="editor-field">春季气候<input id="ceSpring" type="text" placeholder="不填就按区域默认"></label>
+            <label class="editor-field">夏季气候<input id="ceSummer" type="text" placeholder="不填就按区域默认"></label>
+            <label class="editor-field">秋季气候<input id="ceAutumn" type="text" placeholder="不填就按区域默认"></label>
+            <label class="editor-field">冬季气候<input id="ceWinter" type="text" placeholder="不填就按区域默认"></label>
+          </div>
+        </details>
+
+        <div class="editor-section extract-section">
+          <div class="section-row">
+            <h4>从攻略文本智能提取</h4>
+            <span class="tag tag-green">规则引擎 · 无需联网</span>
+          </div>
+          <p class="section-desc">粘贴一段游记或攻略，自动识别其中的景点与美食，勾选后一键加入上面的列表。</p>
+          <textarea id="extractText" rows="4" placeholder="例如：第一天去了大理古城，逛了洋人街，吃了乳扇和饵丝。第二天骑行洱海，去了喜洲古镇和双廊..."></textarea>
+          <div class="extract-actions">
+            <button id="extractBtn" class="btn btn-outline btn-sm" type="button">提取候选</button>
+            <button id="addExtractedBtn" class="btn btn-primary btn-sm" type="button" hidden>加入列表</button>
+            <span id="extractInfo" class="extract-info"></span>
+          </div>
+          <div id="extractResult" class="extract-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span id="cityEditorStatus" class="editor-status"></span>
+      <button id="deleteCityBtn" class="btn btn-danger" type="button" hidden>删除此目的地</button>
+      <button id="saveCityBtn" class="btn btn-primary" type="button">保存目的地</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer wrap">
+  行迹 · 旅行全流程个人平台 — 课程作业演示项目 · 数据为教学示例 · 所有个人记录仅存于本地浏览器
+  <span id="buildTag" class="build-tag">构建 2026/12/2 21:25:40</span>
+  <span id="storageTag" class="build-tag">存储 检测中…</span>
+</footer>
+
+<!-- 用普通脚本而不是 type="module"：直接双击打开（file://）时浏览器会以 CORS 拒绝加载模块，
+     页面会毫无反应。js/app.bundle.js 由 build.mjs 从 js/ 各模块拼出来，改完源码跑一次 node build.mjs。 -->
+<script src="js/app.bundle.js?v=mx65s92w"></script>
+
+<!-- 兜底提示：如果脚本没跑起来（例如浏览器缓存了旧文件、或脚本被拦截），
+     页面会是一片空壳，很容易被误认为"什么都没改"。这里给它一句人话。 -->
+<script>
+setTimeout(function () {
+  if (document.documentElement.dataset.boot) return;
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#b3452f;color:#fff;padding:14px 20px;border-radius:12px;font:14px/1.6 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:520px';
+  box.textContent = '页面脚本没有加载成功，所以看起来"什么都没变"。请按 Ctrl + F5 强制刷新；如果仍然这样，说明打开的是旧文件副本。';
+  document.body.appendChild(box);
+}, 2500);
+</script>
+</body>
+</html>
