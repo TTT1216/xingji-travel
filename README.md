@@ -2,6 +2,13 @@
 
 《人工智能基础与应用》课程作业。
 
+| | |
+| --- | --- |
+| 在线访问 | `https://__________.github.io/xingji-travel/`（开启 Pages 后填写） |
+| 实验报告 | `提交材料/《人工智能基础与应用》实验报告.pdf` |
+| AI 交互记录 | `提交材料/AI交互记录.pdf` |
+| 部署指南 | [`docs/部署指南.md`](docs/部署指南.md)（零基础，5 分钟上线） |
+
 一个把一次旅行当作"完整档案"来管理的网站：从出行前的公平协商规划，到穿搭美食推荐，到旅途中的路线打卡，再到旅行后的照片记忆胶囊。所有个人数据只存在用户自己的浏览器里。
 
 ## 为什么不是又一个旅游攻略站
@@ -76,10 +83,14 @@ node server.mjs
 
 ## 部署到 GitHub Pages
 
-1. 新建公开仓库，例如 `xingji-travel`。
-2. 上传本目录全部文件，保持 `index.html` 在根目录。
-3. 仓库 `Settings` → `Pages`，Source 选 `Deploy from a branch`，分支 `main`，目录 `/ (root)`，保存。
-4. 访问 `https://<用户名>.github.io/<仓库名>/` 确认可用。
+详见 [`docs/部署指南.md`](docs/部署指南.md)（带自检清单）。最短路径：
+
+1. 新建**公开**仓库 `xingji-travel`；
+2. **Add file → Upload files**，把 `index.html`、`styles.css`、`server.mjs`、`build.mjs`、`README.md`、`js/`、`docs/` 拖进去提交（`index.html` 必须在根目录）；
+3. `Settings → Pages`，Source 选 **Deploy from a branch**，分支 `main` + `/ (root)`，保存；
+4. 约 1 分钟后访问 `https://<用户名>.github.io/xingji-travel/`。
+
+> 只上传代码、不开启 Pages，链接是打不开的。页面全部使用相对路径，换仓库名不需要改代码。
 
 ## 目录结构
 
@@ -96,6 +107,11 @@ js/ontrip.js        旅途中：时间轴推算、打卡统计、剩余行程重
 js/extract.js       游记文本智能提取
 js/store.js         本地存储封装（IndexedDB → localStorage → 内存 三层降级）
 js/app.js           状态管理与交互
+docs/部署指南.md     GitHub Pages 部署步骤（零基础）
+docs/演示脚本.md     演示视频分镜与口播稿
+docs/测量与排版脚本  measure.mjs（复现报告数据）、md2docx.py（报告排版）
+docs/figures/        报告与演示用界面截图
+提交材料/            实验报告与 AI 交互记录的 docx / pdf
 ```
 
 ## 数据隐私

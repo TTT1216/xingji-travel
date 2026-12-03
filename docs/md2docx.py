@@ -379,6 +379,7 @@ def add_table(doc, rows):
     for j, text in enumerate(header):
         cell = table.rows[0].cells[j]
         cell_text(cell, text, bold=True, size=cell_size, align=WD_ALIGN_PARAGRAPH.CENTER)
+        cell.paragraphs[0].paragraph_format.keep_with_next = True
         shade(cell._tc.get_or_add_tcPr(), 'F0EBE1')
     for i, row in enumerate(body, start=1):
         for j, text in enumerate(row):
