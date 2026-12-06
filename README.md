@@ -4,7 +4,8 @@
 
 | | |
 | --- | --- |
-| 在线访问 | `https://__________.github.io/xingji-travel/`（开启 Pages 后填写） |
+| 在线访问 | <https://ttt1216.github.io/xingji-travel/> |
+| 源代码仓库 | <https://github.com/TTT1216/xingji-travel> |
 | 实验报告 | `提交材料/《人工智能基础与应用》实验报告.pdf`（按课程样例的五章结构 + 补充材料 + 作业提交方式） |
 | AI 交互记录 | `提交材料/AI交互记录.pdf` |
 | 部署指南 | [`docs/部署指南.md`](docs/部署指南.md)（零基础，5 分钟上线） |
